@@ -15,10 +15,14 @@ export default function Page() {
   const [error, setError] = useState("");
   const [openCheckout, setOpenCheckout] = useState(false);
   const [toast, setToast] = useState("");
+  const [pausada, setPausada] = useState(false);
+  const [mensajePausa, setMensajePausa] = useState("");
 
   useEffect(() => {
     fetch("/api/productos").then(r => r.json()).then(d => {
       if (d.ok) {
+        setPausada(!!d.pausada);
+        setMensajePausa(d.mensajePausa || "");
         setProductos(d.productos || []);
         setVideo(d.video || "");
         const orden = d.categorias && d.categorias.length ? d.categorias : [...new Set((d.productos || []).map(p => p.cat))];
@@ -49,6 +53,27 @@ export default function Page() {
   const count = lines.reduce((s, l) => s + l.cant, 0);
 
   const visibles = catSel === "Todo" ? cats : [catSel];
+
+  // Tienda en pausa: mostramos solo el cartel, sin catálogo ni posibilidad de pedir.
+  if (pausada && !loading) {
+    return (
+      <>
+        <div className="topbar">
+          <div className="inner">
+            <div className="brandmark"><span className="leaf">🌿</span> Fundación Daicad</div>
+          </div>
+        </div>
+        <div className="pausa-screen">
+          <div className="pausa-card">
+            <div className="pausa-ico">🌿</div>
+            <h1>Tienda en pausa</h1>
+            <p>{mensajePausa || "Volvemos pronto. ¡Gracias por acompañar al Taller Laboral!"}</p>
+            <div className="pausa-foot">Fundación Daicad · Taller Laboral</div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
